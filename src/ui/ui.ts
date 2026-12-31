@@ -30,7 +30,7 @@ import {
   hasTech,
   levelOf,
 } from "../game/state";
-import type { Action, EventCard, GameSettings, GameState, LogEntry, Member, SeasonReport, TechDef } from "../game/types";
+import type { Action, EventCard, GameSettings, GameState, LogEntry, Member, ReportSummary, SeasonReport, TechDef } from "../game/types";
 import { Scene, type SceneFx } from "../render/scene";
 import { avatarSvg } from "./avatar";
 import { setSoundEnabled, sfx } from "./sfx";
@@ -49,6 +49,32 @@ let tribeOpen = false;
 let lastPlan: Record<number, { action: Action; abort: boolean }> = {};
 let toastTimer: number | undefined;
 let currentOnClose: (() => void) | null = null;
+let lastFocused: HTMLElement | null = null;
+
+function onModalKeydown(e: KeyboardEvent): void {
+  const ov = document.getElementById("overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  if (e.key === "Escape") {
+    if (ov.querySelector("[data-mclose]")) {
+      e.preventDefault();
+      closeModal();
+    }
+    return;
+  }
+  if (e.key !== "Tab") return;
+  const items = ov.querySelectorAll<HTMLElement>('button:not([disabled]), select, [href], input, [tabindex]:not([tabindex="-1"])');
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === ov.querySelector(".modal"))) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+document.addEventListener("keydown", onModalKeydown);
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -111,7 +137,8 @@ function openModal(o: ModalOpts): void {
   const ov = $("overlay");
   const actions = o.actions ?? [];
   const closable = o.closable !== false;
-  ov.innerHTML = `<div class="modal ${o.narrow ? "narrow" : ""}" role="dialog" aria-modal="true">
+  lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  ov.innerHTML = `<div class="modal ${o.narrow ? "narrow" : ""}" role="dialog" aria-modal="true" tabindex="-1">
     <div class="modalHead"><div class="modalTitle">${o.title}</div>${closable ? `<button class="modalClose" data-mclose aria-label="关闭">✕</button>` : ""}</div>
     <div class="modalBody">${o.html}</div>
     ${actions.length ? `<div class="modalActions">${actions.map((a) => `<button class="btn ${kindClass(a.kind)}" data-mid="${a.id}">${a.label}</button>`).join("")}</div>` : ""}
@@ -132,6 +159,8 @@ function openModal(o: ModalOpts): void {
     if (e.target === ov && closable) closeModal();
   };
   o.onMount?.(ov);
+  // 把焦点移入弹窗，避免键盘/读屏仍停留在背景页面上
+  ov.querySelector<HTMLElement>(".modal")?.focus({ preventScroll: true });
 }
 
 function closeModal(): void {
@@ -141,6 +170,8 @@ function closeModal(): void {
   ov.onclick = null;
   const cb = currentOnClose;
   currentOnClose = null;
+  if (lastFocused && lastFocused.isConnected) lastFocused.focus({ preventScroll: true });
+  lastFocused = null;
   cb?.();
 }
 
@@ -160,6 +191,7 @@ function showMenu(): void {
   envOpen = false;
   quickOpen = false;
   tribeOpen = false;
+  scene?.setCompact(false);
   const ml = $("menuLayer");
   ml.classList.remove("hidden");
   const saved = loadGame();
@@ -244,7 +276,7 @@ function startNewGame(): void {
   saveGame(state);
   renderAll();
   sfx("resolve");
-  toast("新游戏开始！为族人分配行动，然后点击「开始结算」", 3200);
+  toast("新游戏开始！分配行动后点击「开始结算」", 3000);
 }
 
 /* ------------------------------------------------------------------ */
@@ -271,17 +303,23 @@ function renderTop(): void {
       ? "天气寒冷，但恋人一起休息仍可备孕。"
       : "气温适宜。";
   const foodCls = st.food < need ? "danger" : st.food < need * 2 ? "warn" : "good";
-  const foodTitle = `每季需要消耗 ${need} 份食物（${pop} 人${hasTech(st, "long_house") ? "，长屋 -2" : ""}）。健康人口区间 7–9 人。`;
+  const foodTitle = `当前食物 ${Math.round(st.food * 10) / 10} 份 / 每季需消耗 ${need} 份（${pop} 人${hasTech(st, "long_house") ? "，长屋 -2" : ""}）。健康人口区间 7–9 人。`;
   const alerts = (st.iceAgeLeft > 0 ? 1 : 0) + (sick > 0 ? 1 : 0) + (st.pendingMigration ? 1 : 0) + (st.tools <= 0 ? 1 : 0);
+  const eraNow = eraByBrain(avg);
+  const nextThreshold = ERAS[eraNow + 1]?.threshold;
 
   // 顶栏保留 5 个核心指标；天气/地形/灾害等收进「季节」下拉面板
   const toolTitle = `石器（武器）数量：${st.tools}，最多可储备 500 件。当前工具熟练度 ${st.toolValue}。`;
   $("stats").innerHTML = `<button class="chip statBtn ${alerts > 0 ? "warn" : ""}" id="envToggle" aria-expanded="${envOpen}" title="第${st.year}年${seasonLabel(st.season)}季 · 点击查看天气、地形等环境详情">${SEASONS_META.icons[st.season]}${st.year}年·${seasonLabel(st.season)}<span class="caret">${envOpen ? "▴" : "▾"}</span></button>${chip(
-    `🍖 <b>${Math.round(st.food * 10) / 10}</b>`,
+    `🍖 <b>${Math.round(st.food * 10) / 10}</b><span class="statDen">/${need}</span>`,
     foodCls,
     foodTitle,
-  )}${chip(`👥 <b>${pop}</b>/${st.popCap}`, pop < 7 ? "warn" : "", "人口健康区间为 7–9 人；满员时新生儿出生会有人自动迁离。")}${chip(`🧠 <b>${avg}</b>cc`, "", `平均脑容量：能人时代需 ${ERAS[1].threshold}cc，智人时代需 ${ERAS[2].threshold}cc。`)}${chip(
-    `🔨 <span class="statLabel">石器</span><b>${st.tools}</b>`,
+  )}${chip(`👥 <b>${pop}</b>/${st.popCap}`, pop < 7 ? "warn" : "", "人口健康区间为 7–9 人；满员时新生儿出生会有人自动迁离。")}${chip(
+    `🧠 <b>${avg}</b><span class="statDen">${nextThreshold ? `/${nextThreshold}` : ""}</span>`,
+    "",
+    nextThreshold ? `平均脑容量：当前 ${avg}cc，距下一阶段目标 ${nextThreshold}cc。` : "平均脑容量：已达最终时代目标。",
+  )}${chip(
+    `🔨 <b>${st.tools}</b>`,
     st.tools <= 0 ? "warn" : "",
     toolTitle,
   )}`;
@@ -515,20 +553,21 @@ function memberCard(m: Member, st: GameState): string {
   if (m.health === "injured") tags.push(`<span class="tag injTag">受伤</span>`);
   if (m.health === "sick") tags.push(`<span class="tag sickTag">生病</span>`);
   if (child) tags.push(`<span class="tag childTag">孩子</span>`);
-  const subParts = [`${genderSign(m)} ${m.age}岁`, `Lv.${levelOf(m)}`, `寿${m.lifespan}`, healthText(m)];
-  if (rel) subParts.push(rel);
-  if (m.albino) subParts.push("不可婚育");
-  const sub = subParts.join(" · ");
+  // 基本信息已在卡片上常驻显示，展开后只补充伴侣/白子这类额外信息，避免重复
+  const moreSub = [rel, m.albino ? "不可婚育" : ""].filter(Boolean).join(" · ");
   const skill = (icon: string, v: number) => `<span class="sk ${v >= 40 ? "hi" : ""}" title="${icon}">${icon}<b>${v}</b></span>`;
-  const actBtns = ACTIONS.map((a) => {
-    const disabled = child && a.id !== "rest";
-    const on = m.assigned === a.id;
-    const aborting = on && a.id === "hunt" && m.abortHunt;
-    const tip = aborting
-      ? "狩猎（已开启终止狩猎：仍增加狩猎经验，但不捕猎、不冒险）"
-      : `${a.name}：${disabled ? "8 岁以下的孩子只能休息。" : a.desc}`;
-    return `<button class="actBtn ${on ? "on" : ""}" style="--actColor:${a.color}" data-act="${a.id}" data-id="${m.id}" ${disabled ? "disabled" : ""} title="${esc(tip)}"><span class="ic">${aborting ? "✋" : a.icon}</span>${aborting ? "终止" : a.name}</button>`;
-  }).join("");
+  // 年龄/等级/健康常驻显示一行，完整信息（伴侣、技能数值等）仍在点击 ▾ 后展开
+  const meta = `${genderSign(m)} ${m.age}岁 · Lv.${levelOf(m)} · ${healthText(m)} · 寿${m.lifespan}`;
+  const actBtns = child
+    ? `<button class="actBtn on wide" style="--actColor:${ACTION_MAP.rest.color}" data-act="rest" data-id="${m.id}" title="8 岁以下的孩子只能休息"><span class="ic">${ACTION_MAP.rest.icon}</span><span>休息 · 孩子只能休息</span></button>`
+    : ACTIONS.map((a) => {
+        const on = m.assigned === a.id;
+        const aborting = on && a.id === "hunt" && m.abortHunt;
+        const tip = aborting
+          ? "狩猎（已开启终止狩猎：仍增加狩猎经验，但不捕猎、不冒险）"
+          : `${a.name}：${a.desc}`;
+        return `<button class="actBtn ${on ? "on" : ""}" style="--actColor:${a.color}" data-act="${a.id}" data-id="${m.id}" title="${esc(tip)}"><span class="ic">${aborting ? "✋" : a.icon}</span>${aborting ? "终止" : a.name}</button>`;
+      }).join("");
   const abortRow =
     m.assigned === "hunt" && !child
       ? `<button class="abortBtn ${m.abortHunt ? "on" : ""}" data-abort="${m.id}" title="选择狩猎后不实际捕猎直接终止：仍增加狩猎经验，但不消耗额外资源、没有狩猎风险。">✋ 终止狩猎</button>`
@@ -536,7 +575,7 @@ function memberCard(m: Member, st: GameState): string {
   // 年龄/等级/寿命/伴侣、技能、终止狩猎、同工种等次要信息默认全部收起，点击 ▾ 后再展开
   const more = expanded
     ? `<div class="mMore">
-        <div class="mSub mSubFull" title="${esc(sub)}">${esc(sub)}</div>
+        ${moreSub ? `<div class="mSub mSubFull" title="${esc(moreSub)}">${esc(moreSub)}</div>` : ""}
         <div class="mSkills">${skill("🌿", m.skills.gather)}${skill("🏹", m.skills.hunt)}${skill("🔨", m.skills.craft)}${skill("👑", m.skills.lead)}</div>
         <div class="mFoot">${abortRow}${child ? `<span class="smallNote">孩子只能休息</span>` : ""}<button class="copyBtn" data-copy="${m.id}" title="让所有 8 岁以上能劳作的族人都改为与 ${esc(m.name)} 相同的行动（同工种批量分配）">📋 同工种</button></div>
       </div>`
@@ -547,8 +586,9 @@ function memberCard(m: Member, st: GameState): string {
       <div class="mInfo">
         <div class="mName"><span>${esc(m.name)}</span>${tags.join("")}</div>
       </div>
-      <button class="mToggle ${expanded ? "on" : ""}" data-toggle="${m.id}" aria-expanded="${expanded}" title="${expanded ? "收起" : "展开族人详情"}">${expanded ? "▴" : "▾"}</button>
+      <button class="mToggle ${expanded ? "on" : ""}" data-toggle="${m.id}" aria-expanded="${expanded}" aria-label="${expanded ? "收起" : "展开"} ${esc(m.name)} 的详情" title="${expanded ? "收起" : "展开族人详情"}">${expanded ? "▴" : "▾"}</button>
     </div>
+    <div class="mMeta" title="${esc(meta)}">${esc(meta)}</div>
     <div class="mActions">${actBtns}</div>
     ${more}
   </div>`;
@@ -558,6 +598,8 @@ function renderMembers(): void {
   const st = state!;
   const alive = aliveMembers(st);
   const el = $("members");
+  // 成员面板展开时自动压缩场景，让首屏能看到完整卡片
+  scene?.setCompact(tribeOpen);
   const hint = $("tribeHint");
   const count = $("tribeCount");
   const chev = $("tribeChev");
@@ -817,7 +859,16 @@ function runResolve(): void {
   if (!state || state.phase !== "allocation") return;
   lastPlan = {};
   for (const m of aliveMembers(state)) lastPlan[m.id] = { action: m.assigned, abort: m.abortHunt };
+  const before = { food: state.food, tools: state.tools, pop: countAlive(state), avg: avgBrain(state), techs: state.techs.length };
   const report = resolveSeason(state);
+  const summary: ReportSummary = {
+    foodDelta: Math.round((state.food - before.food) * 10) / 10,
+    toolsDelta: state.tools - before.tools,
+    popDelta: countAlive(state) - before.pop,
+    brainDelta: avgBrain(state) - before.avg,
+    techsGained: state.techs.length - before.techs,
+  };
+  report.summary = summary;
   saveGame(state);
   if (selectedId != null && !state.members.some((m) => m.id === selectedId && m.alive)) selectedId = null;
   renderAll();
@@ -865,6 +916,30 @@ function familyBlock(st: GameState): string {
   return rows.join("");
 }
 
+/** 只有一句“无事发生”的分区，收进页面底部的一行小字，避免报告被占位内容拉长 */
+const QUIET_REPORT_LINES = new Set([
+  "本季没有新的恋情或身孕。",
+  "本季没有新的发明。",
+  "本季风平浪静，没有灾害发生。",
+  "本季无人离世。",
+]);
+
+function summaryHtml(sum: ReportSummary | undefined): string {
+  if (!sum) return "";
+  const cell = (label: string, delta: number, unit = "") => {
+    const cls = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
+    const num = delta > 0 ? `+${delta}${unit}` : delta < 0 ? `${delta}${unit}` : `±0${unit}`;
+    return `<div class="rsCell"><span>${label}</span><b class="rsDelta ${cls}">${num}</b></div>`;
+  };
+  return `<div class="reportSummary" aria-label="本季净变化">
+    ${cell("🍖 食物", sum.foodDelta)}
+    ${cell("🔨 石器", sum.toolsDelta)}
+    ${cell("👥 人口", sum.popDelta)}
+    ${cell("🧠 脑容量", sum.brainDelta)}
+    ${cell("💡 新发明", sum.techsGained)}
+  </div>`;
+}
+
 function openReport(report: SeasonReport): void {
   const st = state!;
   const victory = st.phase === "victory";
@@ -882,12 +957,18 @@ function openReport(report: SeasonReport): void {
       </div>`,
     )
     .join("");
-  const sections = report.sections
-    .filter((s) => s.lines.length > 0)
+  const allSections = report.sections.filter((s) => s.lines.length > 0);
+  const isQuiet = (s: { lines: string[] }) => s.lines.length === 1 && QUIET_REPORT_LINES.has(s.lines[0]);
+  const quietSections = allSections.filter(isQuiet);
+  const sections = allSections
+    .filter((s) => !isQuiet(s))
     .map((s) => `<div class="rSection"><div class="rTitle">${s.icon} ${esc(s.title)}</div><ul class="rLines">${s.lines.map((l) => `<li class="rLine">${esc(l)}</li>`).join("")}</ul></div>`)
     .join("");
+  const quietHtml = quietSections.length
+    ? `<div class="reportQuiet"><span>✅ 本季其他方面平稳</span><small>${quietSections.map((s) => esc(s.title)).join("、")}：无新变化</small></div>`
+    : "";
   const fam = (victory || over) && familyBlock(st) ? `<div class="rSection"><div class="rTitle">💕 部落伴侣</div><div class="modalBody" style="padding:8px"><div class="familyGrid">${familyBlock(st)}</div></div></div>` : "";
-  const html = `${outcomeHtml(st)}${cards ? `<div class="eventsRow">${cards}</div>` : ""}${sections}${fam}`;
+  const html = `${outcomeHtml(st)}${victory || over ? "" : summaryHtml(report.summary)}${cards ? `<div class="eventsRow">${cards}</div>` : ""}${sections}${quietHtml}${fam}`;
   const actions: ModalAction[] = victory
     ? [
         { id: "new", label: "🔄 开始新游戏", kind: "primary" },
@@ -1243,6 +1324,7 @@ function renderAll(): void {
   }
   scene?.setState(state);
   scene?.setSelected(selectedId);
+  scene?.setCompact(tribeOpen);
   renderTop();
   renderSide();
   renderMembers();
@@ -1297,6 +1379,7 @@ export function boot(): void {
     scene.onSelect = (id) => {
       selectedId = id;
       tribeOpen = true;
+      scene?.setCompact(true);
       sfx("click");
       renderMembers();
       renderBottom();

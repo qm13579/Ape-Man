@@ -57,11 +57,21 @@ export interface ReportSection {
   lines: string[];
 }
 
+export interface ReportSummary {
+  foodDelta: number;
+  toolsDelta: number;
+  popDelta: number;
+  brainDelta: number;
+  techsGained: number;
+}
+
 export interface SeasonReport {
   year: number;
   season: Season;
   sections: ReportSection[];
   events: EventCard[];
+  /** 本季结算的净变化摘要（结算时写入，旧存档可能没有） */
+  summary?: ReportSummary;
 }
 
 export interface LogEntry {

@@ -6,8 +6,8 @@
   --line: #4a3526;
   --line2: #5e4532;
   --text: #f4e9d8;
-  --muted: #b9a58d;
-  --dim: #8d7a64;
+  --muted: #c2ae96;
+  --dim: #a8957e;
   --amber: #f2b34c;
   --amber2: #ffd166;
   --green: #7dcf7a;
@@ -121,8 +121,8 @@ button:disabled {
 }
 
 .iconBtn {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -145,14 +145,14 @@ button:disabled {
 #stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   align-items: center;
 }
 
 #stats .chip {
   flex: 0 0 auto;
-  gap: 3px;
-  padding: 4px 5px;
+  gap: 2px;
+  padding: 4px 4px;
 }
 
 .statLabel {
@@ -280,6 +280,12 @@ button:disabled {
 .chip b {
   color: var(--amber2);
   font-weight: 700;
+}
+
+.statDen {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11px;
 }
 
 .chip.warn {
@@ -622,7 +628,7 @@ button:disabled {
 /* ---------------- 族人区 ---------------- */
 
 #tribeArea {
-  padding: 10px 10px 0;
+  padding: 8px 10px 0;
 }
 
 .sectionHead {
@@ -700,6 +706,7 @@ button:disabled {
 #members {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 8px;
 }
 
@@ -817,6 +824,16 @@ button:disabled {
   text-overflow: ellipsis;
 }
 
+.mMeta {
+  margin: 4px 1px 0;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mSkills {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -854,12 +871,12 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin: -1px -2px 0 0;
-  border-radius: 8px;
-  color: var(--dim);
-  font-size: 12px;
+  width: 32px;
+  height: 32px;
+  margin: -5px -5px 0 0;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1;
   transition: background 0.15s, color 0.15s;
 }
@@ -870,10 +887,11 @@ button:disabled {
   background: rgba(242, 179, 76, 0.12);
 }
 
+/* 行动按钮：手机端 3+2 两行排布（每个 ≥44px 高、宽度更宽松），宽屏恢复 5 列一行 */
 .mActions {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
   margin-top: 6px;
 }
 
@@ -900,25 +918,51 @@ button:disabled {
 }
 
 .actBtn {
+  grid-column: span 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
-  padding: 4px 0 3px;
-  border-radius: 8px;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 2px 4px;
+  border-radius: 9px;
   background: #1d140d;
   border: 1px solid #3b2a1d;
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--muted);
   line-height: 1.15;
-  min-height: 42px;
+  min-height: 44px;
   min-width: 0;
 }
 
+.actBtn:nth-child(4),
+.actBtn:nth-child(5) {
+  grid-column: span 3;
+}
+
+.actBtn.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 7px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
 .actBtn .ic {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.15;
   filter: grayscale(0.6) opacity(0.75);
+}
+
+.actBtn:disabled {
+  opacity: 1;
+  color: #938370;
+  border-style: dashed;
+  background: transparent;
+}
+
+.actBtn:disabled .ic {
+  filter: grayscale(1) opacity(0.45);
 }
 
 .actBtn.on {
@@ -1110,7 +1154,7 @@ button:disabled {
   flex-direction: row;
   gap: 4px;
   font-size: 13px;
-  min-height: 42px;
+  min-height: 46px;
   color: #e9d8c2;
 }
 
@@ -1121,7 +1165,7 @@ button:disabled {
 }
 
 .mainRow .primary {
-  min-height: 42px;
+  min-height: 46px;
   padding: 8px 8px;
   font-size: 14px;
 }
@@ -1166,6 +1210,10 @@ button:disabled {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   overflow: hidden;
   animation: popIn 0.2s ease-out;
+}
+
+.modal:focus {
+  outline: none;
 }
 
 .modal.narrow {
@@ -1367,6 +1415,65 @@ button:disabled {
   font-size: 46px;
   line-height: 1;
   margin: 2px 0 6px;
+}
+
+.reportSummary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.rsCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  min-width: 0;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rsDelta {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.rsDelta.up {
+  color: var(--green);
+}
+
+.rsDelta.down {
+  color: #ff9d8d;
+}
+
+.rsDelta.flat {
+  color: var(--dim);
+}
+
+.reportQuiet {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(125, 207, 122, 0.07);
+  border: 1px solid rgba(125, 207, 122, 0.22);
+  font-size: 12.5px;
+  color: #b9e8b6;
+}
+
+.reportQuiet small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
 }
 
 .eventsRow {
@@ -1755,6 +1862,7 @@ button:disabled {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s, transform 0.2s;
+  width: max-content;
   max-width: min(92vw, 520px);
   text-align: center;
   box-shadow: var(--shadow);
@@ -1766,6 +1874,23 @@ button:disabled {
 }
 
 /* ---------------- 响应式（竖屏内的细节适配） ---------------- */
+
+/* 宽卡片（桌面/平板竖列）行动按钮恢复 5 列一行 */
+@media (min-width: 520px) {
+  .mActions {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .actBtn,
+  .actBtn:nth-child(4),
+  .actBtn:nth-child(5) {
+    grid-column: auto;
+  }
+
+  .actBtn.wide {
+    grid-column: 1 / -1;
+  }
+}
 
 @media (max-width: 560px) {
   #game {
@@ -1822,8 +1947,12 @@ button:disabled {
   }
 
   .actBtn {
-    font-size: 9.5px;
-    min-height: 40px;
+    font-size: 11px;
+    min-height: 44px;
+  }
+
+  .mMeta {
+    font-size: 11px;
   }
 
   .quickPop {

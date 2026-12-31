@@ -61,6 +61,7 @@ export class Scene {
   private fireAcc = 0;
   private snowAcc = 0;
   private rainLeft = 0;
+  private compact = false;
   private ro: ResizeObserver | null = null;
   public onSelect: ((id: number) => void) | null = null;
 
@@ -98,6 +99,13 @@ export class Scene {
     this.selectedId = id;
   }
 
+  /** 展开部落成员面板时压缩场景高度，给分配行动留出首屏空间 */
+  setCompact(on: boolean): void {
+    if (this.compact === on) return;
+    this.compact = on;
+    this.resize();
+  }
+
   private onResize = (): void => {
     this.resize();
   };
@@ -106,7 +114,10 @@ export class Scene {
     const rect = this.canvas.getBoundingClientRect();
     const w = Math.max(200, Math.round(rect.width || this.canvas.parentElement?.clientWidth || 340));
     // 竖屏场景：宽高比约 4:3，桌面端封顶 400，手机端约等于 宽×0.74（留出前后两排族人的空间）
-    const ch = Math.round(Math.min(400, Math.max(170, w * 0.74)));
+    // 成员面板展开时进入紧凑模式（宽×0.44），避免首屏被场景占满
+    const ch = this.compact
+      ? Math.round(Math.min(230, Math.max(132, w * 0.41)))
+      : Math.round(Math.min(400, Math.max(170, w * 0.74)));
     if (w === this.cw && ch === this.ch) {
       this.dpr = Math.min(2, window.devicePixelRatio || 1);
       return;
