@@ -1,0 +1,90 @@
+[
+  {
+    "id": "stone_knife",
+    "name": "普通石刀",
+    "icon": "🔪",
+    "trigger": "rest",
+    "desc": "把石器打磨成趁手的石刀。",
+    "effect": "狩猎产出 +1 食物。",
+    "requires": { "minToolValue": 15 },
+    "chance": { "base": 1 },
+    "brainBonus": 0
+  },
+  {
+    "id": "sharp_knife",
+    "name": "锋利石刀",
+    "icon": "🗡️",
+    "trigger": "rest",
+    "desc": "更锋利的石刃让狩猎事半功倍。",
+    "effect": "狩猎产出 +2 食物，狩猎死亡风险 ×0.7。",
+    "requires": { "techs": ["stone_knife"], "minToolValue": 30 },
+    "chance": { "base": 0.2, "toolSlope": 0.07, "max": 1 },
+    "brainBonus": 10
+  },
+  {
+    "id": "fire",
+    "name": "火",
+    "icon": "🔥",
+    "trigger": "rest",
+    "desc": "钻木取火或保留火种，是冰河期前的关键科技。",
+    "effect": "零下气温也能取暖备孕；冰河期冬季不再冻死人；火灾损失降低。",
+    "requires": { "minBrain": 555 },
+    "chance": { "base": 0.08, "perRest": 0.04, "max": 0.45 },
+    "brainBonus": 40
+  },
+  {
+    "id": "language",
+    "name": "语言",
+    "icon": "🗣️",
+    "trigger": "rest",
+    "desc": "族人之间可以交流经验与情感。",
+    "effect": "怀孕概率 +15%，儿童脑容量成长更快。",
+    "requires": { "minBrain": 575, "techs": ["fire"] },
+    "chance": { "base": 0.07, "perRest": 0.03, "max": 0.35 },
+    "brainBonus": 60
+  },
+  {
+    "id": "container",
+    "name": "容器",
+    "icon": "🏺",
+    "trigger": "season",
+    "desc": "用藤条与葫芦编出容器，可以带回更多果实。",
+    "effect": "采集一次可带回 3 份食物。",
+    "requires": { "minBrain": 600 },
+    "chance": { "base": 0.08, "perRest": 0.04, "perCraft": 0.02, "max": 0.5 },
+    "brainBonus": 30
+  },
+  {
+    "id": "raft",
+    "name": "木筏",
+    "icon": "🛶",
+    "trigger": "rest",
+    "desc": "海滩上休息的族人用木头扎出木筏。",
+    "effect": "解锁渡海（海滩 ↔ 绿洲）。",
+    "requires": { "terrain": "beach" },
+    "chance": { "base": 0.15, "perRest": 0.12, "max": 0.8 },
+    "brainBonus": 5
+  },
+  {
+    "id": "bone_spear",
+    "name": "骨矛",
+    "icon": "🦴",
+    "trigger": "rest",
+    "desc": "能人时代的高级武器。",
+    "effect": "狩猎产出 +2 食物，掠夺与防御战力提升。",
+    "requires": { "eraMin": 1, "techs": ["sharp_knife"] },
+    "chance": { "base": 0.12, "perRest": 0.04, "max": 0.5 },
+    "brainBonus": 45
+  },
+  {
+    "id": "long_house",
+    "name": "长屋",
+    "icon": "🏠",
+    "trigger": "rest",
+    "desc": "能人时代的高级建筑，可储藏食物、挡风避雨。",
+    "effect": "每季少消耗 2 份食物。",
+    "requires": { "eraMin": 1, "techs": ["fire"] },
+    "chance": { "base": 0.1, "perRest": 0.04, "max": 0.5 },
+    "brainBonus": 45
+  }
+]

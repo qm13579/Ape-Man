@@ -1,0 +1,110 @@
+[
+  {
+    "id": "plague",
+    "name": "瘟疫",
+    "icon": "🦠",
+    "kind": "disaster",
+    "weight": 9,
+    "yearMin": 1,
+    "seasons": [0, 1, 2, 3],
+    "terrainMult": { "jungle": 1.0, "beach": 0.4, "swamp": 1.9, "desert": 0.3, "oasis": 0 },
+    "desc": "怪病在部落中蔓延。",
+    "hint": "储备一年以上的食物（人口×4），多安排休息、减少外出采集。"
+  },
+  {
+    "id": "wildfire",
+    "name": "火灾",
+    "icon": "🔥",
+    "kind": "disaster",
+    "weight": 8,
+    "yearMin": 1,
+    "seasons": [2, 2, 3, 1],
+    "terrainMult": { "jungle": 2.0, "beach": 0.8, "swamp": 0.6, "desert": 0.3, "oasis": 0 },
+    "desc": "干燥的季节里营地燃起大火。",
+    "hint": "让技能 60 以上的族人休息有机会发明火；高发区可考虑迁徙。"
+  },
+  {
+    "id": "flood",
+    "name": "洪水",
+    "icon": "🌊",
+    "kind": "disaster",
+    "weight": 8,
+    "yearMin": 1,
+    "seasons": [0, 1, 1, 2],
+    "terrainMult": { "jungle": 1.0, "beach": 1.2, "swamp": 2.8, "desert": 0, "oasis": 0 },
+    "desc": "暴雨让河水漫过营地。",
+    "hint": "洪水会冲走食物和石器，沼泽地形尤其危险。"
+  },
+  {
+    "id": "beast",
+    "name": "野兽袭击",
+    "icon": "🐺",
+    "kind": "disaster",
+    "weight": 10,
+    "yearMin": 1,
+    "seasons": [0, 1, 2, 3],
+    "terrainMult": { "jungle": 2.0, "beach": 0.4, "swamp": 1.5, "desert": 1.0, "oasis": 0 },
+    "desc": "饥饿的猛兽闯进了营地附近。",
+    "hint": "石器储备充足、狩猎技能高的部落可以击退野兽并收获猎物。"
+  },
+  {
+    "id": "invasion",
+    "name": "异族入侵",
+    "icon": "⚔️",
+    "kind": "disaster",
+    "weight": 8,
+    "yearMin": 2,
+    "seasons": [0, 1, 2, 3],
+    "terrainMult": { "jungle": 1.0, "beach": 0.8, "swamp": 1.0, "desert": 1.2, "oasis": 0 },
+    "desc": "邻近的异族部落前来抢夺食物。",
+    "hint": "石器储备越多越好；若实力不足，观察领地剩余食物，提前迁徙或撤离。"
+  },
+  {
+    "id": "famine",
+    "name": "饥荒",
+    "icon": "🥀",
+    "kind": "disaster",
+    "weight": 6,
+    "yearMin": 2,
+    "seasons": [0, 1, 2, 3],
+    "terrainMult": { "jungle": 1.0, "beach": 0.8, "swamp": 1.0, "desert": 1.6, "oasis": 0 },
+    "desc": "果子不结果，猎物也消失了。",
+    "hint": "平时多储备食物，避免在饥荒季安排大量休息。"
+  },
+  {
+    "id": "harvest",
+    "name": "丰收",
+    "icon": "🌾",
+    "kind": "good",
+    "weight": 12,
+    "yearMin": 1,
+    "seasons": [1, 2, 2, 0],
+    "terrainMult": { "jungle": 1.0, "beach": 1.2, "swamp": 1.0, "desert": 0.2, "oasis": 1.6 },
+    "desc": "林子里果实累累。",
+    "hint": "好年景，记得留足过冬的储备。"
+  },
+  {
+    "id": "herd",
+    "name": "兽群迁徙",
+    "icon": "🦌",
+    "kind": "good",
+    "weight": 10,
+    "yearMin": 1,
+    "seasons": [0, 2, 3, 1],
+    "terrainMult": { "jungle": 1.0, "beach": 0.8, "swamp": 1.0, "desert": 0.5, "oasis": 1.2 },
+    "desc": "大群猎物经过领地附近。",
+    "hint": "安排狩猎会有额外收获。"
+  },
+  {
+    "id": "wanderer",
+    "name": "流浪者加入",
+    "icon": "🚶",
+    "kind": "good",
+    "weight": 5,
+    "yearMin": 1,
+    "seasons": [0, 1, 2, 3],
+    "terrainMult": { "jungle": 1.0, "beach": 1.0, "swamp": 1.0, "desert": 1.0, "oasis": 1.0 },
+    "desc": "一位迷路的流浪者请求加入部落。",
+    "hint": "人口未满时会多一位族员，满员时对方留下一些食物后离开。"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "jungle",
+    "name": "丛林",
+    "icon": "🌴",
+    "desc": "果木丰茂，猎物众多，但野兽与瘟疫也更常见。",
+    "gatherMult": 1.2,
+    "huntMult": 1.2,
+    "craftMult": 1.0,
+    "coldImmune": false,
+    "links": [{ "to": "beach" }, { "to": "swamp" }],
+    "palette": { "skyTop": "#5fa8d3", "skyBottom": "#bfe3c0", "ground": "#4f7a3a", "groundDark": "#3a5c2b" }
+  },
+  {
+    "id": "beach",
+    "name": "海滩",
+    "icon": "🏖️",
+    "desc": "海风习习，族人常在此休息发明木筏；渡海可前往绿洲。",
+    "gatherMult": 0.8,
+    "huntMult": 1.0,
+    "craftMult": 1.0,
+    "coldImmune": false,
+    "links": [{ "to": "jungle" }, { "to": "oasis", "sea": true }],
+    "palette": { "skyTop": "#4aa3df", "skyBottom": "#ffe9b8", "ground": "#d9c27a", "groundDark": "#b89c58" }
+  },
+  {
+    "id": "swamp",
+    "name": "沼泽",
+    "icon": "🐊",
+    "desc": "鱼虾水草可采，瘟疫与洪水高发。",
+    "gatherMult": 1.1,
+    "huntMult": 1.1,
+    "craftMult": 1.0,
+    "coldImmune": false,
+    "links": [{ "to": "jungle" }, { "to": "desert" }],
+    "palette": { "skyTop": "#7c9a92", "skyBottom": "#c7d6b3", "ground": "#4b5d3a", "groundDark": "#35442a" }
+  },
+  {
+    "id": "desert",
+    "name": "沙漠",
+    "icon": "🏜️",
+    "desc": "干旱贫瘠，产出低，但可通往免灾的绿洲。",
+    "gatherMult": 0.45,
+    "huntMult": 0.55,
+    "craftMult": 1.0,
+    "coldImmune": false,
+    "links": [{ "to": "swamp" }, { "to": "oasis" }],
+    "palette": { "skyTop": "#e8b06a", "skyBottom": "#ffe2b0", "ground": "#d4a55a", "groundDark": "#b5863f" }
+  },
+  {
+    "id": "oasis",
+    "name": "绿洲",
+    "icon": "🌺",
+    "desc": "水草丰美、资源丰富且免受灾祸，冰河期的避风港。",
+    "gatherMult": 1.8,
+    "huntMult": 1.3,
+    "craftMult": 1.0,
+    "coldImmune": true,
+    "links": [{ "to": "desert" }, { "to": "beach", "sea": true }],
+    "palette": { "skyTop": "#59b6d9", "skyBottom": "#d6f5c4", "ground": "#5aa64a", "groundDark": "#3f8236" }
+  }
+]

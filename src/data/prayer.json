@@ -1,0 +1,41 @@
+{
+  "lifespanCost": 2,
+  "cooldownSeasons": 4,
+  "effects": [
+    {
+      "id": "bounty",
+      "name": "猎物丰产",
+      "icon": "🍖",
+      "weight": 25,
+      "desc": "领地食物与猎物产量增加"
+    },
+    {
+      "id": "attribute",
+      "name": "天赐属性",
+      "icon": "✨",
+      "weight": 20,
+      "desc": "随机增加族员属性"
+    },
+    {
+      "id": "calm",
+      "name": "消灾解厄",
+      "icon": "🕊️",
+      "weight": 20,
+      "desc": "消除周围的灾害"
+    },
+    {
+      "id": "heal",
+      "name": "治愈伤痛",
+      "icon": "💚",
+      "weight": 20,
+      "desc": "恢复全体伤势病痛"
+    },
+    {
+      "id": "curse",
+      "name": "反噬减寿",
+      "icon": "💀",
+      "weight": 15,
+      "desc": "族长额外减寿（负面效果）"
+    }
+  ]
+}
